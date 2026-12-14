@@ -1,0 +1,19 @@
+--- dwm.c
++++ dwm.c
+@@ -137,6 +137,7 @@ typedef struct {
+ 	const char *title;
+ 	unsigned int tags;
+ 	int isfloating;
++	int isfullscreen;
+ 	int monitor;
+ } Rule;
+ 
+@@ -298,6 +301,8 @@ applyrules(Client *c)
+ 		&& (!r->class || strstr(class, r->class))
+ 		&& (!r->instance || strstr(instance, r->instance)))
+ 		{
++			isfullscreen = r->isfullscreen;
++			
+ 			c->isfloating = r->isfloating;
+ 			c->tags |= r->tags;
+ 			for (m = mons; m && m->num != r->monitor; m = m->next);
