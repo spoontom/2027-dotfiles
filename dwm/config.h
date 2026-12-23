@@ -1,47 +1,52 @@
-#include <X11/XF86keysym.h>
-
 /* See LICENSE file for copyright and license details. */
 
+
+#include <X11/XF86keysym.h>
+
+
 /* appearance */
-static const unsigned int borderpx  = 2;        /* border pixel of windows */
+static const unsigned int borderpx  = 3;       /* border pixel of windows */
 static const unsigned int snap      = 32;       /* snap pixel */
 static const int swallowfloating    = 0;        /* 1 means swallow floating windows by default */
-static const unsigned int gappih    = 5;       /* horiz inner gap between windows */
-static const unsigned int gappiv    = 5;       /* vert inner gap between windows */
-static const unsigned int gappoh    = 5;       /* horiz outer gap between windows and screen edge */
-static const unsigned int gappov    = 5;       /* vert outer gap between windows and screen edge */
+static const unsigned int gappih    = 35;       /* horiz inner gap between windows */
+static const unsigned int gappiv    = 35;       /* vert inner gap between windows */
+static const unsigned int gappoh    = 35;       /* horiz outer gap between windows and screen edge */
+static const unsigned int gappov    = 35;       /* vert outer gap between windows and screen edge */
 static const int smartgaps          = 0;        /* 1 means no outer gap when there is only one window */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 1;        /* 0 means bottom bar */
-static const char *fonts[]          = { "JetBrainsMonoNerdFont:size=10" } ;
+static const char *fonts[]          = { "GoMono NerdFont:size=10" };
 static const char dmenufont[]       = "JetBrainsMonoNerdFont:size=10";
 static const char col_gray1[]       = "#222222";
 static const char col_gray2[]       = "#444444";
 static const char col_gray3[]       = "#bbbbbb";
 static const char col_gray4[]       = "#eeeeee";
-static const char col_cyan[]        = "#005577";
+static const char col_gray5[]       = "#929292";
+static const char col_gray6[]       = "#b0acac";
 static const char col_white[]       = "#ffffff";
 static const char col_black[]       = "#000000";
-static const char col_gray5[]       = "#929292";
+static const char col_cyan[]        = "#005577";
+static const char col_blue[]        = "#296ce6";
+static const char col_wallpaper[]  = "#f5e1c0";
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
-	[SchemeNorm] = { col_gray5, col_black, col_gray2 },
-	[SchemeSel]  = { col_black, col_gray5,  col_gray5  },
+	[SchemeNorm] = { col_black, col_wallpaper, col_gray2 },
+	[SchemeSel]  = { col_white, col_black,  col_black  },
 };
 
 /* tagging */
-static const char *tags[] = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"};
+static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
 
 static const Rule rules[] = {
 	/* xprop(1):
 	 *	WM_CLASS(STRING) = instance, class
 	 *	WM_NAME(STRING) = title
 	 */
-	/* class      instance    title       tags mask     isfloating   monitor */
-		/* class     instance  title           tags mask  isfloating  isterminal  noswallow  monitor */
+	/* class     instance  title           tags mask  isfloating  isterminal  noswallow  monitor */
 	{ "Gimp",    NULL,     NULL,           0,         1,          0,           0,        -1 },
 	{ "Firefox", NULL,     NULL,           1 << 8,    0,          0,          -1,        -1 },
-	{ "kitty",      NULL,     NULL,           0,         0,          1,           0,        -1 },
+	{ "st",      NULL,     NULL,           0,         0,          1,           0,        -1 },
+	{ "Thunar",  NULL,     NULL,           0,         1,          0,           1,        -1 },
 	{ NULL,      NULL,     "Event Tester", 0,         0,          0,           1,        -1 }, /* xev */
 
 };
@@ -49,7 +54,7 @@ static const Rule rules[] = {
 /* layout(s) */
 static const float mfact     = 0.55; /* factor of master area size [0.05..0.95] */
 static const int nmaster     = 1;    /* number of clients in master area */
-static const int resizehints = 1;    /* 1 means respect size hints in tiled resizals */
+static const int resizehints = 0;    /* 1 means respect size hints in tiled resizals */
 static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
 static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
 
@@ -74,14 +79,23 @@ static const Layout layouts[] = {
 /* commands */
 static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
 static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray4, NULL };
-static const char *termcmd[]  = { "kitty", NULL };
+static const char *termcmd[]  = { "st", NULL };
 static const char *volupcmd[]  = {"pactl", "set-sink-volume", "@DEFAULT_SINK@", "+5%", NULL };
 static const char *voldowncmd[] = {"pactl", "set-sink-volume", "@DEFAULT_SINK@", "-5%", NULL };
-static const char *roficmd[]  = { "rofi", "-show", "drun" };
+static const char *roficmd[]  = { "dmenu_run" };
+static const char *mixercmd[] = { "pavucontrol", NULL };
+static const char *brightupcmd[] = { "brightnessctl", "set", "+20%" };
+static const char *brightdowncmd[] = { "brightnessctl", "set", "20%-" };
+static const char *webcmd[]   = { "firefox", NULL };
+
 static const Key keys[] = {
 	/* modifier                     key        function        argument */
 	{ MODKEY,                       XK_p,      spawn,          {.v = roficmd } },
 	{ MODKEY|ShiftMask,             XK_Return, spawn,          {.v = termcmd } },
+	{ MODKEY,                       XK_z,      spawn,          {.v = webcmd } },
+	{ MODKEY,                       XK_minus,  spawn,          {.v = brightdowncmd } },
+	{ MODKEY,                       XK_equal,  spawn,          {.v = brightupcmd } },
+	{ MODKEY|ShiftMask,             XK_p,      spawn,          {.v = mixercmd } },
 	{ 0, XF86XK_AudioRaiseVolume, spawn, {.v = volupcmd } },
         { 0, XF86XK_AudioLowerVolume, spawn, {.v = voldowncmd } },
 	{ MODKEY,                       XK_b,      togglebar,      {0} },
@@ -140,7 +154,6 @@ static const Button buttons[] = {
 	/* click                event mask      button          function        argument */
 	{ ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
 	{ ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} },
-	{ ClkWinTitle,          0,              Button2,        zoom,           {0} },
 	{ ClkStatusText,        0,              Button2,        spawn,          {.v = termcmd } },
 	{ ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },
 	{ ClkClientWin,         MODKEY,         Button2,        togglefloating, {0} },
